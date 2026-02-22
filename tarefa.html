@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="pt-pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minha Lista de Tarefas</title>
+    <style>
+        /* CSS - Estilização */
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f4f9; display: flex; justify-content: center; padding: 20px; }
+        .container { background: white; width: 100%; max-width: 400px; padding: 2rem; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        h2 { text-align: center; color: #333; }
+        
+        .input-group { display: flex; gap: 10px; margin-bottom: 20px; }
+        input[type="text"] { flex: 1; padding: 10px; border: 2px solid #ddd; border-radius: 6px; outline: none; }
+        input[type="text"]:focus { border-color: #4CAF50; }
+        
+        button#add-btn { padding: 10px 15px; background: #4CAF50; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; }
+        button#add-btn:hover { background: #45a049; }
+
+        ul { list-style: none; padding: 0; }
+        li { background: #fff; border-bottom: 1px solid #eee; display: flex; align-items: center; padding: 10px 0; transition: 0.3s; }
+        
+        .task-text { flex: 1; cursor: pointer; margin: 0 10px; }
+        .completed { text-decoration: line-through; color: #888; }
+        
+        .btn-group { display: flex; gap: 5px; }
+        .edit-btn { background: #ff9800; color: white; border: none; padding: 5px 8px; border-radius: 4px; cursor: pointer; }
+        .delete-btn { background: #f44336; color: white; border: none; padding: 5px 8px; border-radius: 4px; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>📝 Minhas Tarefas</h2>
+    
+    <div class="input-group">
+        <input type="text" id="task-input" placeholder="O que tens para fazer?">
+        <button id="add-btn">Adicionar</button>
+    </div>
+
+    <ul id="task-list"></ul>
+</div>
+
+<script>
+    // JAVASCRIPT - Lógica e LocalStorage
+    const input = document.getElementById('task-input');
+    const addBtn = document.getElementById('add-btn');
+    const list = document.getElementById('task-list');
+
+    // Carregar tarefas do LocalStorage ao abrir
+    let tasks = JSON.parse(localStorage.getItem('minhas_tarefas')) || [];
+
+    function saveTasks() {
+        localStorage.setItem('minhas_tarefas', JSON.stringify(tasks));
+        renderTasks();
+    }
+
+    function renderTasks() {
+        list.innerHTML = '';
+        tasks.forEach((task, index) => {
+            const li = document.createElement('li');
+            li.innerHTML = `
+                <span class="task-text ${task.completed ? 'completed' : ''}" onclick="toggleTask(${index})">
+                    ${task.text}
+                </span>
+                <div class="btn-group">
+                    <button class="edit-btn" onclick="editTask(${index})">✎</button>
+                    <button class="delete-btn" onclick="deleteTask(${index})">✖</button>
+                </div>
+            `;
+            list.appendChild(li);
+        });
+    }
+
+    // 1. ADICIONAR
+    addBtn.addEventListener('click', () => {
+        if (input.value.trim() !== '') {
+            tasks.push({ text: input.value, completed: false });
+            input.value = '';
+            saveTasks();
+        }
+    });
+
+    // 2. ACTUALIZAR (Editar Texto)
+    window.editTask = (index) => {
+        const newText = prompt("Edita a tua tarefa:", tasks[index].text);
+        if (newText !== null && newText.trim() !== "") {
+            tasks[index].text = newText;
+            saveTasks();
+        }
+    };
+
+    // 3. ELIMINAR
+    window.deleteTask = (index) => {
+        if(confirm("Desejas apagar esta tarefa?")) {
+            tasks.splice(index, 1);
+            saveTasks();
+        }
+    };
+
+    // 4. MARCAR COMO CONCLUÍDO
+    window.toggleTask = (index) => {
+        tasks[index].completed = !tasks[index].completed;
+        saveTasks();
+    };
+
+    // Renderização inicial
+    renderTasks();
+</script>
+
+</body>
+</html>
